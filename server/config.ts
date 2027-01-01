@@ -10,7 +10,8 @@ export interface Config {
   key: Buffer
   demo: boolean
   setupCode: string
-  meta: { id: string; secret: string } | null
+  contact: string
+  meta: { id: string; secret: string; configId?: string } | null
   x: { id: string; secret: string } | null
   ai: { model: string } | null
   maxVideoBytes: number
@@ -34,11 +35,13 @@ export function loadConfig(env: Env): Config {
     if (!env.SETUP_CODE) throw new Error('Falta SETUP_CODE: el código que se pide al crear la primera cuenta.')
   }
   const pair = (id?: string, secret?: string) => (!demo && id && secret ? { id, secret } : null)
+  const meta = pair(env.META_APP_ID, env.META_APP_SECRET)
   return {
     baseUrl, dataDir, mediaDir, demo,
     key: readKey(env.APP_KEY, dataDir),
     setupCode: env.SETUP_CODE ?? '',
-    meta: pair(env.META_APP_ID, env.META_APP_SECRET),
+    contact: env.CONTACT?.trim() ?? '',
+    meta: meta && { ...meta, ...(env.META_CONFIG_ID ? { configId: env.META_CONFIG_ID } : {}) },
     x: pair(env.X_CLIENT_ID, env.X_CLIENT_SECRET),
     ai: !demo && env.ANTHROPIC_API_KEY ? { model: env.AI_MODEL ?? 'claude-opus-5-6' } : null,
     maxVideoBytes: Number(env.MAX_VIDEO_MB ?? 100) * 1_000_000,

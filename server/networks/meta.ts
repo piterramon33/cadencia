@@ -5,7 +5,8 @@ import { PublishError, type Connected, type Connector, type Fetch, type Job, typ
 // Una sola conexión con Facebook cubre las páginas y sus cuentas profesionales de Instagram.
 const VERSION = 'v27.0'
 const GRAPH = `https://graph.facebook.com/${VERSION}`
-const SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish']
+// business_management: sin él, Meta puede no listar las páginas que están en un portafolio comercial.
+const SCOPES = ['business_management', 'pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish']
 const CHECK_AGAIN_MS = 60_000
 
 const RATE_CODES = new Set([4, 9, 17, 32, 613])
@@ -157,7 +158,7 @@ export function facebook(doFetch: Fetch = fetch): Publisher {
   }
 }
 
-export function metaConnector(app: { id: string; secret: string }, doFetch: Fetch = fetch): Connector {
+export function metaConnector(app: { id: string; secret: string; configId?: string }, doFetch: Fetch = fetch): Connector {
   const api = client(doFetch)
   const token = async (params: Record<string, string>): Promise<string> => {
     const query = new URLSearchParams({ client_id: app.id, client_secret: app.secret, ...params })
@@ -167,7 +168,9 @@ export function metaConnector(app: { id: string; secret: string }, doFetch: Fetc
   return {
     authorizeUrl: (state, _challenge, redirectUri) =>
       `https://www.facebook.com/${VERSION}/dialog/oauth?${new URLSearchParams({
-        client_id: app.id, redirect_uri: redirectUri, state, response_type: 'code', scope: SCOPES.join(','),
+        client_id: app.id, redirect_uri: redirectUri, state, response_type: 'code',
+        // Con una configuración de inicio de sesión, los permisos salen de ella.
+        ...(app.configId ? { config_id: app.configId } : { scope: SCOPES.join(',') }),
       })}`,
 
     async exchange(code, _verifier, redirectUri) {

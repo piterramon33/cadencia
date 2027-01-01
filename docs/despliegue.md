@@ -14,7 +14,7 @@ No comparten base ni claves.
 
 1. Crear el subdominio como aplicación Node.js 24.
 2. Comando de construcción: `npm ci && npm run build`. Archivo de entrada: `server.js`.
-3. Variables de entorno: las de `.env.example`, más `HOST=0.0.0.0` si el hosting lo pide. `BASE_URL` es obligatoria y lleva la dirección con `https://`: sin ella la app se comporta como en una computadora local y guarda los datos dentro de la carpeta publicada. Las claves las carga el dueño en el panel.
+3. Variables de entorno: las de `.env.example`, más `HOST=0.0.0.0` si el hosting lo pide. `BASE_URL` es obligatoria y lleva la dirección con `https://`: sin ella la app se comporta como en una computadora local y guarda los datos dentro de la carpeta publicada. Las claves las carga el dueño en el panel, en Variables de entorno, donde también se puede importar un archivo `.env`. Conviene completar `CONTACT`: es el contacto que muestra `/privacidad`.
 4. Crear una tarea programada que llame cada minuto a la dirección de abajo. Si el hosting duerme la app cuando nadie la usa, esto la despierta para publicar:
 
    ```

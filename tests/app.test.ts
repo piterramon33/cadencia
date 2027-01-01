@@ -8,7 +8,7 @@ import { saveAccounts } from '../server/accounts.ts'
 import { loadConfig } from '../server/config.ts'
 import { Store } from '../server/db.ts'
 import { sweepDemo } from '../server/demo.ts'
-import { simulatedNetworks } from '../server/networks/index.ts'
+import { realNetworks, simulatedNetworks } from '../server/networks/index.ts'
 import type { Networks } from '../server/networks/types.ts'
 import { fillSlots, openSlots } from '../server/posts.ts'
 import { PublishEngine } from '../server/publisher.ts'
@@ -135,6 +135,31 @@ test('la conexión con una red solo la termina quien la empezó, y una vez', asy
   assert.ok(verifierSeen.length > 40)
   assert.match((await web('GET', `/api/connect/x/callback?state=${state}&code=1`)).headers.get('location')!, /falla=/)
   assert.equal(store.get('SELECT count(*) AS n FROM accounts')!.n, 1)
+})
+
+test('Facebook recibe los permisos, o la configuración si está cargada', () => {
+  const DATA_DIR = mkdtempSync(join(tmpdir(), 'cadencia-'))
+  const ask = (env = {}) => {
+    const { connectors } = realNetworks(loadConfig({ DATA_DIR, META_APP_ID: '1', META_APP_SECRET: 's', ...env }))
+    return new URL(connectors.meta!.authorizeUrl('e', '', 'http://localhost:3000/v')).searchParams
+  }
+  assert.ok(ask().get('scope')!.split(',').includes('business_management'))
+  assert.equal(ask().has('config_id'), false)
+  assert.equal(ask({ META_CONFIG_ID: '77' }).get('config_id'), '77')
+  assert.equal(ask({ META_CONFIG_ID: '77' }).has('scope'), false)
+})
+
+test('la página de privacidad se ve sin ingresar y no deja pasar código en el contacto', async () => {
+  const page = async (CONTACT: string) => {
+    const res = await setup({ CONTACT }).app.request('/privacidad')
+    assert.equal(res.status, 200)
+    assert.match(res.headers.get('content-type')!, /text\/html/)
+    return res.text()
+  }
+  assert.match(await page('https://example.com'), /<a href="https:\/\/example\.com"/)
+  assert.match(await page('hola@example.com'), /mailto:hola@example\.com/)
+  assert.ok(!(await page('<script>alert(1)</script>')).includes('<script>'))
+  assert.match(await page(''), /id="borrar"/)
 })
 
 test('completar huecos respeta el tema y deja afuera lo incompleto', async () => {

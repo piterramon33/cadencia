@@ -57,6 +57,7 @@ export function Entry({ boot, onEnter }: { boot: Boot; onEnter: () => Promise<vo
           </form>
         )}
         {error && <p className="problem" role="alert">{error}</p>}
+        <p><small><a href="/privacidad">Privacidad</a></small></p>
       </section>
     </main>
   )

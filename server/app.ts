@@ -11,6 +11,7 @@ import { Input } from './input.ts'
 import { receive, serve } from './media.ts'
 import type { Networks } from './networks/types.ts'
 import { deletePost, fillSlots, movePost, openSlots, readPost, resolveTarget, savePost } from './posts.ts'
+import { privacyPage } from './privacy.ts'
 import type { PublishEngine } from './publisher.ts'
 import { hashPassword, login, open, openSession, sameText, SESSION_DAYS, sessionUser, sha256, throttle, type User } from './security.ts'
 import { createWorkspace, getPillars, getState, getWorkspace, savePlan, saveSettings } from './workspace.ts'
@@ -43,6 +44,9 @@ export function createApp({ store: s, config, networks, engine, assistant }: Par
 
   // Pública: Meta baja las fotos y los videos desde acá.
   app.get('/m/:key', (c) => serve(s, config, c.req.param('key'), c.req.header('range')))
+
+  // Meta y X piden una dirección pública con esto para habilitar la app.
+  app.get('/privacidad', (c) => c.html(privacyPage(config)))
 
   const api = new Hono<Env>()
   api.use(async (c, next) => { c.header('Cache-Control', 'no-store'); await next() })
