@@ -1,0 +1,36 @@
+{
+  "name": "cadencia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Programador de contenido: organiza ideas, arma el calendario y publica solo en Instagram, Facebook y X.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "demo": "npm run build && node --disable-warning=ExperimentalWarning scripts/demo.ts",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev:api": "node --disable-warning=ExperimentalWarning --watch server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "key": "node -p \"crypto.randomBytes(32).toString('base64')\"",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
